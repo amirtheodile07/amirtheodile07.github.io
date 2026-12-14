@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Amir Theodile — Applied Physics, Theoretical Cosmology, Computational Science and Engineering.">
+<title>Amir Theodile | Physics & Computational Science</title>
+
+<style>
+:root {
+    --bg: #080e19;
+    --surface: #101a2a;
+    --text: #edf2fa;
+    --muted: #9baac0;
+    --accent: #83b5ff;
+    --border: #26354b;
+}
+
+body.light {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --text: #172338;
+    --muted: #526176;
+    --accent: #245eb5;
+    --border: #dce3ee;
+}
+
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    line-height: 1.7;
+    transition: background .3s, color .3s;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: var(--accent);
+}
+
+button {
+    cursor: pointer;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+}
+
+.hero {
+    position: relative;
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 90px 8%;
+}
+
+#stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: .55;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 850px;
+}
+
+.eyebrow {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+h1 {
+    font-size: clamp(48px, 8vw, 100px);
+    line-height: 1.05;
+    letter-spacing: -4px;
+    margin: 20px 0;
+}
+
+h2 {
+    font-size: clamp(30px, 4vw, 42px);
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+}
+
+h3 {
+    line-height: 1.4;
+}
+
+.subtitle {
+    font-size: 24px;
+    color: var(--muted);
+}
+
+.description {
+    color: var(--muted);
+    max-width: 700px;
+    font-size: 17px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.btn {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 22px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+}
+
+section {
+    max-width: 1200px;
+    margin: auto;
+    padding: 85px 7%;
+    scroll-margin-top: 90px;
+}
+
+.section-intro {
+    color: var(--muted);
+    max-width: 750px;
+    margin-bottom: 35px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    border-radius: 12px;
+    transition: transform .25s, border-color .25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.number {
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+.tags {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.tag {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 9px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.timeline {
+    border-left: 2px solid var(--border);
+    padding-left: 28px;
+    margin-top: 40px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 45px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -35px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.date {
+    color: var(--accent);
+    font-size: 13px;
+}
+
+.timeline-item h3 {
+    margin: 6px 0;
+}
+
+.timeline-item p {
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.contact {
+    text-align: center;
+}
+
+.contact .actions {
+    justify-content: center;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 35px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    nav {
+        padding: 14px 5%;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 70px 6%;
+        min-height: 70vh;
+    }
+
+    h1 {
+        letter-spacing: -2px;
+    }
+
+    section {
+        padding: 60px 6%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto;
+        transition: none !important;
+    }
+
+    #stars {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <a class="logo" href="#">AT.</a>
+
+    <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#research">Research</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+
+        <button id="themeButton"
+                onclick="toggleTheme()"
+                aria-label="Toggle color theme">
+            Light mode
+        </button>
+    </div>
+</nav>
+
+<header class="hero">
+    <canvas id="stars" aria-hidden="true"></canvas>
+
+    <div class="hero-content">
+        <div class="eyebrow">
+            Physics · Mathematics · Computation
+        </div>
+
+        <h1>Amir Theodile<span style="color:var(--accent)">.</span></h1>
+
+        <div class="subtitle">
+            Applied Physics & Computational Science
+        </div>
+
+        <p class="description">
+            Exploring fundamental questions about the universe
+            through theoretical physics, mathematical modeling,
+            numerical simulations, and engineering.
+        </p>
+
+        <p class="description">
+            Binghamton University | Applied Physics '28
+        </p>
+
+        <div class="actions">
+            <a class="btn btn-primary" href="#research">
+                Explore My Research
+            </a>
+
+            <a class="btn"
+               href="https://github.com/amirtheodile07"
+               target="_blank" rel="noopener">
+                GitHub ↗
+            </a>
+
+            <a class="btn"
+               href="https://www.linkedin.com/in/amirtheodile/"
+               target="_blank" rel="noopener">
+                LinkedIn ↗
+            </a>
+        </div>
+    </div>
+</header>
+
+<section id="about">
+    <div class="eyebrow">01 / About</div>
+    <h2>Bridging Theory and Computation</h2>
+
+    <p class="section-intro">
+        I am an Applied Physics undergraduate at Binghamton
+        University interested in theoretical cosmology,
+        gravitational physics, computational astrophysics,
+        and mathematical modeling.
+    </p>
+
+    <p class="description">
+        My research interests span the early universe,
+        dark matter phenomenology, primordial black holes,
+        gravitational waves, and numerical methods.
+        I am also interested in applying mathematical and
+        computational techniques to aerospace engineering
+        and quantitative research.
+    </p>
+
+    <div class="grid">
+
+        <article class="card">
+            <div class="number">01</div>
+            <h3>Theoretical Physics</h3>
+            <p>
+                Early-universe physics, dark matter,
+                statistical mechanics, and fundamental
+                physical theories.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="number">02</div>
+            <h3>Astrophysics</h3>
+            <p>
+                Cosmological evolution, gravitational waves,
+                compact objects, and computational astrophysics.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="number">03</div>
+            <h3>Aerospace Engineering</h3>
+            <p>
+                Propulsion, thermodynamic cycles, performance
+                modeling, and numerical engineering analysis.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="number">04</div>
+            <h3>Quantitative Research</h3>
+            <p>
+                Probability, stochastic processes, statistical
+                inference, optimization, and mathematical finance.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<section id="research">
+    <div class="eyebrow">02 / Research</div>
+    <h2>Research Experience</h2>
+
+    <p class="section-intro">
+        Investigating physical systems through analytical
+        methods and computational approaches.
+    </p>
+
+    <div class="grid">
+
+        <article class="card">
+            <div class="number">BROWN UNIVERSITY</div>
+            <h3>Theoretical Cosmology</h3>
+            <p>
+                Research under Professor Stephon Alexander,
+                exploring dark matter phenomenology and
+                early-universe physics.
+            </p>
+            <div class="tags">
+                <span class="tag">Dark Matter</span>
+                <span class="tag">Cosmology</span>
+                <span class="tag">Early Universe</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">VANDERBILT UNIVERSITY</div>
+            <h3>Primordial Element Diffusion</h3>
+            <p>
+                Research under Professor Robert J. Scherrer,
+                investigating the evolution of primordial
+                elemental inhomogeneities in an expanding universe.
+            </p>
+            <div class="tags">
+                <span class="tag">Numerical Methods</span>
+                <span class="tag">Cosmology</span>
+                <span class="tag">Transport Physics</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">PENN STATE UNIVERSITY</div>
+            <h3>Gravitational-Wave Physics</h3>
+            <p>
+                Research under Professor B. S. Sathyaprakash,
+                exploring gravitational-wave modeling and
+                computational methods in gravitational physics.
+            </p>
+            <div class="tags">
+                <span class="tag">General Relativity</span>
+                <span class="tag">Waveforms</span>
+                <span class="tag">Bayesian Inference</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">BINGHAMTON UNIVERSITY</div>
+            <h3>Quantum Machine Learning</h3>
+            <p>
+                Research under Professor Michael J. Lawler,
+                investigating machine learning techniques
+                for identifying topological quantum phases.
+            </p>
+            <div class="tags">
+                <span class="tag">Quantum Physics</span>
+                <span class="tag">Machine Learning</span>
+                <span class="tag">Topology</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">BINGHAMTON UNIVERSITY</div>
+            <h3>Non-Hermitian Photonics</h3>
+            <p>
+                Research under Professor Xuefeng Jiang,
+                exploring non-Hermitian optical systems
+                and exceptional-point physics.
+            </p>
+            <div class="tags">
+                <span class="tag">Photonics</span>
+                <span class="tag">Optics</span>
+                <span class="tag">Wave Physics</span>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<section id="projects">
+    <div class="eyebrow">03 / Projects</div>
+    <h2>Computational & Engineering Projects</h2>
+
+    <p class="section-intro">
+        Independent technical projects and educational
+        simulations demonstrating mathematical modeling,
+        scientific programming, and engineering analysis.
+    </p>
+
+    <div class="grid">
+
+        <article class="card">
+            <div class="number">ENGINEERING</div>
+            <h3>Turbojet Performance Modeling</h3>
+            <p>
+                Thermodynamic cycle analysis, compressor
+                and turbine performance modeling, and
+                propulsion system development.
+            </p>
+            <div class="tags">
+                <span class="tag">Thermodynamics</span>
+                <span class="tag">Propulsion</span>
+                <span class="tag">Python</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">ASTROPHYSICS · PLANNED</div>
+            <h3>Cosmological Evolution Simulator</h3>
+            <p>
+                A numerical exploration of the Friedmann
+                equations, cosmic expansion, and the
+                evolution of cosmological density parameters.
+            </p>
+            <div class="tags">
+                <span class="tag">Python</span>
+                <span class="tag">SciPy</span>
+                <span class="tag">Differential Equations</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">THEORETICAL PHYSICS · PLANNED</div>
+            <h3>Computational Quantum Mechanics</h3>
+            <p>
+                Numerical solutions of the Schrödinger
+                equation and visualization of quantum
+                mechanical systems.
+            </p>
+            <div class="tags">
+                <span class="tag">Linear Algebra</span>
+                <span class="tag">Quantum Mechanics</span>
+                <span class="tag">Numerical Analysis</span>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="number">QUANTITATIVE RESEARCH · PLANNED</div>
+            <h3>Stochastic Financial Modeling</h3>
+            <p>
+                Monte Carlo simulations, geometric Brownian
+                motion, option pricing, and statistical
+                risk analysis.
+            </p>
+            <div class="tags">
+                <span class="tag">Probability</span>
+                <span class="tag">Monte Carlo</span>
+                <span class="tag">Statistics</span>
+            </div>
+        </article>
+
+    </div>
+
+    <div class="actions">
+        <a class="btn"
+           href="https://github.com/amirtheodile07"
+           target="_blank" rel="noopener">
+            View GitHub Portfolio ↗
+        </a>
+    </div>
+</section>
+
+<section id="experience">
+    <div class="eyebrow">04 / Experience</div>
+    <h2>Academic & Research Journey</h2>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+            <div class="date">December 2026 – Present</div>
+            <h3>Vanderbilt University</h3>
+            <p>Primordial element diffusion research.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">June 2026 – Present</div>
+            <h3>Brown University</h3>
+            <p>Theoretical cosmology and dark matter research.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">Spring 2026</div>
+            <h3>NASA L'SPACE Mission Concept Academy</h3>
+            <p>Science Payload Lead.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">January 2026 – Present</div>
+            <h3>Penn State University</h3>
+            <p>Gravitational-wave physics research.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">January 2026 – Present</div>
+            <h3>Binghamton University</h3>
+            <p>Non-Hermitian photonics research.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">March 2025 – Present</div>
+            <h3>Binghamton University</h3>
+            <p>Quantum machine learning research.</p>
+        </div>
+
+        <div class="timeline-item">
+            <div class="date">2024 – Expected May 2028</div>
+            <h3>B.S. Applied Physics</h3>
+            <p>Binghamton University, State University of New York.</p>
+        </div>
+
+    </div>
+</section>
+
+<section id="contact" class="contact">
+    <div class="eyebrow">05 / Contact</div>
+    <h2>Let's Connect</h2>
+
+    <p style="color:var(--muted)">
+        Open to research collaborations, scientific
+        discussions, and technical opportunities.
+    </p>
+
+    <div class="actions">
+        <a class="btn btn-primary"
+           href="mailto:amirisaactheodile@gmail.com">
+            Email Me
+        </a>
+
+        <a class="btn"
+           href="https://www.linkedin.com/in/amirtheodile/"
+           target="_blank" rel="noopener">
+            LinkedIn ↗
+        </a>
+
+        <a class="btn"
+           href="https://github.com/amirtheodile07"
+           target="_blank" rel="noopener">
+            GitHub ↗
+        </a>
+    </div>
+</section>
+
+<footer>
+    © <span id="year"></span> Amir Theodile.
+    Built with HTML, CSS & JavaScript.
+    Hosted on GitHub Pages.
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+function updateThemeButton() {
+    document.getElementById("themeButton").textContent =
+        document.body.classList.contains("light")
+        ? "Dark mode" : "Light mode";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+
+    try {
+        localStorage.setItem(
+            "theme",
+            document.body.classList.contains("light")
+                ? "light" : "dark"
+        );
+    } catch (error) {}
+
+    updateThemeButton();
+}
+
+try {
+    if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light");
+    }
+} catch (error) {}
+
+updateThemeButton();
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+let stars = [];
+
+function resizeCanvas() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+
+    stars = Array.from({length: 150}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.6 + .3,
+        speed: Math.random() * .18 + .03,
+        opacity: Math.random() * .7 + .2
+    }));
+}
+
+function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const light = document.body.classList.contains("light");
+
+    stars.forEach(star => {
+        ctx.beginPath();
+
+        ctx.fillStyle = light
+            ? `rgba(36,94,181,${star.opacity})`
+            : `rgba(150,190,255,${star.opacity})`;
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        star.y -= star.speed;
+
+        if (star.y < 0) {
+            star.y = canvas.height;
+        }
+    });
+
+    requestAnimationFrame(animateStars);
+}
+
+if (!window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches) {
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    animateStars();
+}
+</script>
+
+</body>
+</html>
