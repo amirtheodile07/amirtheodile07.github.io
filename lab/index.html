@@ -9,14 +9,14 @@ body{max-width:1200px}header{justify-content:space-between}header>a:last-child{f
 nav{border-bottom:1px solid var(--rule);margin:0;justify-content:flex-start;flex-wrap:wrap;gap:0 28px;padding:8px 0}
 nav a{padding:6px 0}nav a[aria-current]{color:var(--gold);box-shadow:inset 0 -1px var(--gold)}
 section{padding:38px 0 50px}h1{font-size:clamp(44px,5vw,78px);line-height:1.05;letter-spacing:-.04em;margin:10px 0 16px}
-p{max-width:770px}section>p{font-size:18px}.lab{margin:32px 0;display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:center;background:var(--panel);padding:24px;gap:30px}
+p{max-width:770px}section>p{font-size:18px}.lab{margin:32px 0;display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:center;padding:12px 0;gap:30px}
 svg{width:100%;display:block;overflow:visible;font:15px Arial;fill:var(--soft)}
 aside{border-left:1px solid var(--rule);padding:5px 0 5px 25px;font-size:15px}label{display:block;margin-bottom:18px}input,select{display:block;width:100%;margin-top:10px}select,aside button{padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--fg);font:inherit}
 output{float:right;font-size:14px}aside p{font-variant-numeric:tabular-nums}strong{color:var(--gold)}.note{font-size:15px;line-height:1.75}h3{margin:24px 0 12px}section a,footer a{color:var(--blue)}.formula{font:italic 23px/1.6 Georgia;color:var(--gold);margin:18px 0}
 table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 monospace}th,td{padding:8px 4px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{font-weight:400;color:var(--blue)}.best{color:var(--gold)}
 @media(max-width:880px){.lab{grid-template-columns:minmax(0,1fr);padding:17px;gap:15px}aside{border:0;border-top:1px solid var(--rule);padding:18px 0 0}svg{font-size:17px}}
 @media(max-width:570px){body{width:93%}.lab{padding:10px;margin:18px 0}svg{font-size:21px}nav{gap:0 15px}header{padding:14px 0}.signature{font-size:19px}section{padding-top:24px}table{font-size:12px}th,td{padding:8px 2px}section>p{font-size:16px}}
-</style></head>
+</style><link rel="stylesheet" href="../camera.css"></head>
 <body>
 <header><a class="signature" href="../"><i>φ</i> Amir Theodile</a><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/tree/main/lab">Code & methods ↗</a></header>
 <nav aria-label="Experiments"><a href="#spectrum">Spectrum</a><a href="#topology">Topology</a><a href="#options">Options</a><a href="#validation">Validation</a><a href="../quant/">Rolling correlation ↗</a></nav>
@@ -49,7 +49,8 @@ table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 monospa
 <small>Option pricing · Synthetic quotes</small>
 <h1>A volatility <em>smile</em></h1>
 <p>Choose a strike and maturity. Compare a European call priced by simulation with an analytical benchmark, then recover the implied volatility of the same synthetic quote.</p>
-<div class="lab"><svg id="sheet" viewBox="0 0 700 430" role="img" aria-label="Implied volatility by strike and time to expiration"></svg>
+<div class="lab"><div class="viewport"><canvas id="sheet" tabindex="0" aria-label="Implied volatility by strike and time to expiration. Drag or use the arrow keys to rotate. Plus and minus zoom. Home resets."></canvas>
+<div class="optics"><span>Drag to rotate · pinch to zoom</span><div data-camera></div></div></div>
 <aside>
 <label>Strike <output id="strikeV"></output><input id="strike" type="range" min="75" max="125" value="100"></label>
 <label>Months to expiry <output id="termV"></output><input id="term" type="range" min="3" max="24" value="12"></label>
@@ -57,7 +58,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 monospa
 <p id="quote"></p></aside></div>
 <h3>Two volatility states, one price</h3>
 <p class="formula">C = (1 − p) C₁₄% + p C₄₂%</p>
-<p class="note">Each risk-neutral path draws one volatility at inception and keeps it until expiry. Both states use spot 100, a continuous 3% rate and zero dividends. The benchmark mixes two Black–Scholes prices. Bisection finds the single volatility that reproduces the mixture price. Set the weight to either endpoint to flatten the surface.</p>
+<p class="note">Each risk-neutral path draws one volatility at inception and keeps it until expiry. Both states use spot 100, a continuous 3% rate and zero dividends. The benchmark mixes two Black–Scholes prices. Bisection finds the single volatility that reproduces the mixture price. Height encodes implied volatility. The gold curve marks the selected expiry and the dot marks the strike. Set the weight to either endpoint to flatten the surface.</p>
 <p class="note">Monte Carlo uses 50,000 terminal draws with seed 42. The displayed uncertainty is one estimated standard error. This stylized model has no live quotes or empirical calibration.</p>
 </section>
 <section id="validation" hidden>
@@ -75,5 +76,5 @@ table{width:100%;border-collapse:collapse;text-align:right;font:14px/1.6 monospa
 </section>
 </main>
 <footer><a href="../#projects">← All experiments</a><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/tree/main/lab">Reproduce the results ↗</a></footer>
-<script src="results.js"></script><script src="options.js"></script><script src="plots.js"></script>
+<script src="../camera.js"></script><script src="results.js"></script><script src="options.js"></script><script src="plots.js"></script>
 </body></html>
