@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When correlations jump · Amir Theodile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#182724;font:16px/1.5 Arial,sans-serif;--teal:#006b63;--red:#ba461b;--line:#ced3c9}
+main{max-width:1180px;margin:auto;padding:0 4% 70px}header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--line)}a{color:var(--teal);text-underline-offset:4px}header a{text-decoration:none;font-weight:600}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;line-height:1.1}
+h1{font-size:clamp(42px,5vw,74px);margin:32px 0 10px}h2{font-size:34px;margin:36px 0 15px}
+p{max-width:770px;color:#43504a}button,select{font:inherit;color:inherit;border:1px solid #b9c4b9;background:transparent;border-radius:7px;padding:7px 13px;cursor:pointer}button:hover,select:hover{background:#e2eae2}
+button[aria-pressed=true],#play{background:#133d37;color:white;border-color:#133d37}
+nav{margin:25px 0 14px;flex-wrap:wrap}nav div{display:flex;gap:5px}
+small,.mono,output,td{font:13px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small{color:#51625a}.panel{border:1px solid var(--line);background:#fffefa;border-radius:12px;min-width:0;padding:18px}
+.charts{display:grid;gap:14px;grid-template-columns:1.65fr 1fr;margin-bottom:14px}
+canvas{width:100%;display:block;height:280px;margin-top:10px}#trend{height:185px}#surface{height:390px;cursor:grab;touch-action:pan-y}
+.controls{padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}input{accent-color:var(--teal);flex:1;min-width:85px;cursor:pointer}
+#play{width:85px}nav,label,.row,.controls{font-size:14px}strong{font-size:16px;font-weight:600}
+.red{color:var(--red)}.green{color:var(--teal)}[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;text-align:right;margin:16px 0}td,th{padding:10px 6px;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:500}td:first-child,th:first-child{text-align:left}
+.best{color:var(--teal);font-weight:bold;background:#e0eee4}
+details{margin:24px 0}summary{cursor:pointer;font-weight:bold}details p{margin:12px 0}footer{border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:750px){.charts{grid-template-columns:1fr}nav{gap:10px}.panel{padding:12px}#paths{height:220px}#surface{height:290px}.row{flex-wrap:wrap;gap:4px}small,.mono,output,td{font-size:12px}th{font-size:12px}nav button,select,.controls button{padding:7px 9px}#play{width:68px}.controls{gap:9px}header{font-size:14px}strong{font-size:15px}}
+</style>
+</head>
+<body><main>
+<header><a href="https://amirtheodile07.github.io/">← Amir Theodile</a><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/tree/main/quant">Source code ↗</a></header>
+<h1>When correlations jump</h1>
+<p>How quickly can a rolling estimate catch up? Eight simulated assets start with a return correlation of 0.15. On day 127 it rises to 0.80. Change the window to see what smoothing costs.</p>
+<nav aria-label="Chart controls">
+<div><button id="standard" aria-pressed="true">Paths &amp; matrix</button><button id="terrain" aria-pressed="false">3D surface</button></div>
+<label>Rolling window <select id="windowSize" aria-label="Rolling window"><option>10 days</option><option selected>20 days</option><option>40 days</option><option>60 days</option><option>90 days</option></select></label>
+</nav>
+<div id="pair" class="charts">
+<section class="panel"><div class="row"><strong>Simulated prices</strong><small>Day 0 = 100</small></div><canvas id="paths" aria-label="Eight geometric Brownian motion price paths"></canvas></section>
+<section class="panel"><div class="row"><strong>Return correlations</strong><small id="range"></small></div><canvas id="matrix" aria-label="Rolling Pearson correlations among assets A to H"></canvas></section>
+</div>
+<section hidden id="surfaceBox" class="panel" style="margin-bottom:14px"><div class="row"><strong>Mean correlation by day and window</strong><small>Drag to tilt · orange = selected window</small></div><canvas id="surface" aria-label="Correlation surface for trailing windows of 10 through 90 days"></canvas></section>
+<section class="panel">
+<div class="row"><strong>Mean pairwise correlation</strong><div class="mono"><span class="red" id="trueValue"></span> &nbsp; <span class="green" id="estimate"></span></div></div>
+<canvas id="trend" aria-label="Estimated correlation compared with the known step change"></canvas>
+</section>
+<div class="controls">
+<button id="play">Play</button><output id="day"></output><input id="time" type="range" min="20" max="252" value="138" aria-label="Simulation day">
+<button id="next">New seed</button><a href="#" id="csv" download="correlation.csv">Export CSV</a>
+</div>
+<div style="margin-top:9px"><small id="seed"></small></div>
+<h2>Less noise, slower response</h2>
+<p>Across 100 simulations, the 90-day window was the most accurate before the jump. In the first 20 days after it, the 10-day window had the smallest error. Each column shows root mean squared error. Lower is better.</p>
+<table><thead><tr><th>Window</th><th>Before jump<br>90–126</th><th>First 20 days<br>127–146</th><th>Full comparison<br>90–252</th></tr></thead><tbody id="scores"></tbody></table>
+<small>Fixed benchmark · seeds 1–100 · same simulated paths for all five windows</small>
+<details><summary>Model, assumptions and limitations</summary>
+<p>Each asset follows geometric Brownian motion with 5% annual drift, 20% annual volatility and 252 trading days per year. Daily log returns are (μ − σ²/2)/252 + σZ/√252. Each shock Z = √ρ F + √(1 − ρ) ε combines a common standard normal factor F with independent asset noise ε. Shocks are independent across days.</p>
+<p>The estimate averages 28 distinct Pearson correlations of daily log returns over the trailing window including today. The dashed line shows the known instantaneous correlation. The 3D view uses days 90–252 so every window is complete. The vertical height is correlation. The selected day marks a point on the highlighted curve.</p>
+<p>Errors are pooled over days and seeds before taking the square root. Overlapping windows produce dependent errors. The simulation imposes one abrupt shift with constant volatilities and equal pairwise correlations. A different process or evaluation interval could favor a different window. This tests estimation on synthetic data and makes no claim about market predictability.</p>
+</details>
+<footer><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/blob/main/quant/README.md">Reproduce the experiment ↗</a></footer>
+</main>
+<script src="model.js"></script><script src="charts.js"></script>
+</body></html>
