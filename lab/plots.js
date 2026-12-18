@@ -56,25 +56,33 @@ function topology(){
   $('network').innerHTML=out+text(526,403,'Distance ε')+text(522,32,'Persistence intervals',fg)+text(170,32,'Correlation network',fg);
   $('betti').innerHTML='Components β₀ &nbsp; <strong>'+active[0]+'</strong><br>Loops β₁ &nbsp; <strong>'+active[1]+'</strong><br><br>';
 }
+// The surface is evaluated only when the mixture weight changes.
+const smileView=new OrbitView($('sheet'),drawSmile,-.58,.39);
+let smile,selectedK,selectedMonth,weight;
+function drawSmile(){
+  const v=smileView;
+  if(!smile||!v.begin())return;
+  const point=(i,j)=>[(i-25)/25,(10.5-j)/14,3.9*(smile[j][i]-smile[10][25])];
+  v.mesh(51,22,point,()=>v.blue);
+  const chosen=list(51,i=>v.at(...point(i,selectedMonth-3)));
+  v.line(chosen,v.gold,2.8);
+  v.dot(chosen[selectedK-75],5,v.gold);
+  const labels=[[0,10,'K 75'],[50,10,'K 125'],[25,0,'3 mo'],[25,21,'24 mo']];
+  labels.forEach(([i,j,str])=>{
+    const [x,y,z]=point(i,j);
+    const where=v.at(1.18*x,1.26*y,z);
+    v.label(where,str);
+  });
+}
 function options(){
   const K=val('strike'),m=val('term'),p=val('weight')/100,T=m/12;
   for(const k of ['strike','term','weight'])$(k+'V').textContent=val(k)+(k==='weight'?'%':'');
-  const xy=(strike,month,v)=>[65+(strike-75)*9+(month-3)*7,355-(month-3)*4.5-(v-.1)*720];
-  let out='';
-  for(const v of [.1,.2,.3,.4]){
-    const [x,y]=xy(75,3,v);
-    out+=line([xy(75,3,v),xy(75,24,v),xy(125,24,v)])+text(x-10,y+5,Math.round(v*100)+'%','var(--soft)','end');
+  selectedK=K;selectedMonth=m;
+  if(weight!==p){
+    weight=p;
+    smile=list(22,j=>list(51,i=>Options.implied(i+75,(j+3)/12,p)));
   }
-  const P=(k,n)=>xy(k,n,Options.implied(k,n/12,p));
-  for(let j=24;j>=3;j--)out+=line(list(51,i=>P(75+i,j)),blue,1.25);
-  for(let i=75;i<=125;i+=2)out+=line(list(22,j=>P(i,j+3)),blue,1);
-  for(let k of [75,90,100,110,125])out+=text(xy(k,3,.1)[0],381,k);
-  for(let n of [3,12,24]){
-    const [x,y]=xy(125,n,.1);out+=text(x+5,y,n+'m',fg,'start');
-  }
-  const [x,y]=P(K,m);
-  out+=line(list(51,i=>P(75+i,m)),gold,4)+line([[x,y],xy(K,m,.1)],gold,1.5)+dot(x,y,7,gold);
-  $('sheet').innerHTML=out+text(294,418,'Strike')+text(60,30,'Implied volatility',fg,'start')+text(670,30,'Selected expiry',gold,'end');
+  drawSmile();
   const mc=Options.mc(K,T,p);
   $('quote').innerHTML='Implied vol &nbsp; <strong>'+(100*Options.implied(K,T,p)).toFixed(2)+'%</strong><br>Benchmark &nbsp; '+Options.price(K,T,p).toFixed(3)+'<br>Monte Carlo &nbsp; '+mc.mean.toFixed(3)+' ± '+mc.se.toFixed(3);
 }
