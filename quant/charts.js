@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const green='#006b63', red='#ba461b', grid='#e3e7df', ink='#475851';
-let seed=42, run, curves, w=20, t=138, rotation=.57, timer=null;
+let seed=42, run, curves, w=20, t=138, timer=null;
 function reset() {
   run=Lab.simulate(seed);
   curves=new Map();
@@ -78,35 +78,25 @@ function matrix() {
   label(W/2-89,H-9,'−1','right');label(W/2+89,H-9,'+1','left');
   label(W/2,H-21,'0');
 }
+const correlationView=new OrbitView($('surface'),surface,-.52,.40);
 function surface(){
-  const {W,H,c,line,dot,label}=setup('surface');
-  const slope=Math.cos(rotation)*.29;
-  function point(i,k,v) {
-    const x=(i-90)/162-.5, y=(k-10)/80-.5;
-    return [W/2+(W-92)*(.69*x+slope*y),H*.64+H*(.11*x-.24*y)-v*H*.41];
-  }
-  const row=k=>curves.get(k).slice(90,t+1).map((v,i)=>point(i+90,k,v));
-  for(const z of [0,.5,1]){
-    line([point(90,10,z),point(90,90,z),point(252,90,z)],grid);
-    label(...point(90,10,z),z+'  ','right');
-  }
-  for(const k of [10,50,90]) {
-    line([point(90,k,0),point(252,k,0)],'#c4cec6');
-    const [x,y]=point(252,k,0);label(x+4,y,k+'d','left');
+  const v=correlationView;
+  if(!v.begin())return;
+  const point=(i,j)=>[(i-81)/81,(20-j)*.036,.75*(curves.get(10+2*j)[90+i]-.35)];
+  for(const k of [10,50,90]){
+    const y=(50-k)*.018;
+    v.line([v.at(-1,y,-.36),v.at(1,y,-.36)],'#a5bdb8');
+    v.label(v.at(1.14,y,-.36),k+'d');
   }
   for(const i of [90,127,189,252]){
-    const [x,y]=point(i,10,0);label(x,y+15,i);
+    const x=(i-171)/81;
+    v.label(v.at(x,.91,-.36),i);
   }
-  for(let k=90;k>=10;k-=2) {
-    const points=row(k);
-    c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));
-    c.lineTo(...point(t,k,0));c.lineTo(...point(90,k,0));
-    c.fillStyle='rgba(230,245,234,.34)';c.fill();
-    line(points,'rgba(0,101,93,.68)',1);
-  }
-  line(row(w),red,2.5);
-  dot(...point(t,w,curves.get(w)[t]),red);
-  label(W/2,H-10,'Simulation day');
+  if(t>90)v.mesh(t-89,41,point,()=>v.blue);
+  const highlight=Array.from({length:t-89},(_,i)=>v.at(...point(i,(w-10)/2)));
+  v.line(highlight,v.gold,2.7);
+  v.dot(highlight.at(-1),4,v.gold);
+  v.label([v.width/2,v.height-12],'Day × window (days)');
 }
 function draw(){
   $('time').value=t;
@@ -141,15 +131,6 @@ $('play').onclick=()=>{
   $('play').textContent='Pause';
   timer=setInterval(()=>{t++;draw();if(t>=252)stop();},80);
 };
-let drag;
-$('surface').onpointerdown=e=>{
-  drag=[e.clientX,rotation]; e.target.setPointerCapture(e.pointerId);
-};
-$('surface').onpointermove=e=>{
-  if(!drag)return;
-  rotation=Math.max(.05,Math.min(1.5,drag[1]+(e.clientX-drag[0])/150));surface();
-};
-$('surface').onlostpointercapture=()=>drag=null;
 $('csv').onclick=e=>{
   const rows=['seed,day,window,rho,estimate,A,B,C,D,E,F,G,H'];
   for(let i=0;i<=252;i++)rows.push([seed,i,w,i?Lab.rho(i):'',curves.get(w)[i],...run.prices.map(p=>p[i])].join(','));
@@ -157,7 +138,11 @@ $('csv').onclick=e=>{
   e.currentTarget.href=url;e.currentTarget.download='correlations-'+seed+'-'+w+'.csv';
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 };
-reset();draw();
+reset();
+if(location.hash==='#terrain-view'){
+  t=210;mode(true);
+  window.addEventListener('load',()=>window.scrollTo(0,0));
+}else draw();
 window.addEventListener('resize',draw);
 const scores=Lab.benchmark();
 for(const result of scores) {

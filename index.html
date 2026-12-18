@@ -5,37 +5,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amir Theodile · Theoretical cosmology & quantitative research</title>
 <meta name="description" content="Amir Theodile, Applied Physics at Binghamton University. Numerical experiments in cosmology, statistical physics and financial mathematics.">
-<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="camera.css">
 </head>
 <body>
-<header><a class="signature" href="#about"><i>φ</i> Amir Theodile</a><nav><a href="#research">Research</a><a href="#projects">Experiments</a><a href="#contact">Contact</a><a href="https://github.com/amirtheodile07">GitHub ↗</a></nav><button class="theme" aria-label="Switch light and dark theme" title="Change theme">◐</button></header>
+<header><a class="signature" href="#about"><i>φ</i> Amir Theodile</a><nav><a href="#papers">Papers</a><a href="#projects">Experiments</a><a href="#research">Research</a><a href="#contact">Contact</a><a href="https://github.com/amirtheodile07">GitHub ↗</a></nav><button class="theme" aria-label="Switch light and dark theme" title="Change theme">◐</button></header>
 <main>
 <section class="hero" id="about">
 <div class="intro">
 <small>Applied Physics &nbsp; / &nbsp; Binghamton ’28</small>
 <h1>Amir<br><em>Theodile</em></h1>
 <p>I study theoretical cosmology, with a focus on dark matter and the early universe. I also build numerical experiments to understand how much we can infer from noisy financial data.</p>
-<a class="link" href="#projects">Explore the simulations <span>↓</span></a>
+<div class="links"><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/blob/main/manuscript/cosmological_field_dynamics_manuscript.pdf">Read the paper ↗</a><a href="#papers">LaTeX & data ↓</a></div>
 </div>
-<figure>
-<canvas id="field" aria-label="Projected scalar field on a periodic lattice. Height shows field amplitude."></canvas>
+<figure id="studio">
+<div class="modes" role="group" aria-label="Choose a 3D simulation"><button id="fields" aria-pressed="true">Scalar field</button><button id="orbit" aria-pressed="false">Black hole orbit</button><button class="expand" id="expand" aria-label="Expand simulation">Expand ⤢</button></div>
+<div class="viewport"><canvas id="field" tabindex="0" aria-label="Interactive three-dimensional view of a scalar field. Drag or use the arrow keys to rotate. Plus and minus zoom. Home resets."></canvas>
+<div class="optics"><span>Drag to rotate · pinch to zoom</span><div data-camera></div></div></div>
 <figcaption>
-<div class="line"><a href="https://github.com/amirtheodile07/cosmological-field-dynamics">Scalar field evolution ↗</a><output id="clock"></output></div>
-<div class="line"><button id="toggle" aria-label="Pause field evolution">Ⅱ</button><input type="range" id="time" aria-label="Simulation time" min="0" max="240" value="78"><button id="restart" aria-label="Restart simulation">↺</button></div>
+<div class="line"><button id="toggle" aria-label="Pause">Ⅱ</button><input type="range" id="time" aria-label="Simulation time" min="0" max="240" value="78"><output id="clock"></output><button id="restart" aria-label="Restart simulation">↺</button></div>
+<div id="fieldSettings">
+<label>Background <select id="background"><option value="1">Radiation</option><option value="2">Matter</option><option value="3">de Sitter</option><option value="0">Minkowski</option></select></label>
 <details><summary>φ̈ + 3Hφ̇ − a⁻²∇²φ + φ(φ² − 1) = 0</summary>
-<p>Height encodes φ on a two-dimensional periodic grid. Gold and blue mark opposite signs. This browser demonstration uses a radiation background, a(t) = √(1 + 0.04t), and dimensionless units. The animation restarts after t = 24.</p></details>
+<p>Height shows field amplitude on a two-dimensional periodic grid. Gold and blue mark opposite signs. All four runs start from the same fluctuations. Dimensionless time runs from 0 to 24. <a href="https://github.com/amirtheodile07/cosmological-field-dynamics">Study the solver ↗</a></p></details>
+</div>
+<div id="orbitSettings" hidden>
+<label>Orbit size <input type="range" id="size" min="8" max="20" step=".25" value="10"><output id="pValue"></output></label>
+<details><summary>r(χ) = pM / (1 + e cos χ)</summary>
+<p>A test particle in the equatorial plane of a Schwarzschild black hole, with G = c = 1 and eccentricity 0.38. The gold orbit advances relative to a blue Kepler ellipse. The central sphere marks r = 2M. The playback advances in radial phase χ, not physical time. <a href="https://arxiv.org/pdf/1512.01556#page=3">Geodesic equations ↗</a></p></details>
+</div>
 </figcaption>
 </figure>
 </section>
+<section id="papers" class="chapter publication">
+<div><small>Manuscript</small><p class="status">Independent technical paper<br>Not peer reviewed</p></div>
+<div><h2>Non-Equilibrium Scalar Field Dynamics and Topological Defect Formation in <em>Expanding Cosmological Backgrounds</em></h2>
+<p>How does expansion affect the boundaries between regions that settle into different vacua? I follow domain walls on a periodic grid and check the numerical evolution against analytic solutions and energy balance.</p>
+<div class="links"><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/blob/main/manuscript/cosmological_field_dynamics_manuscript.pdf">Read PDF ↗</a><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/tree/main/manuscript">LaTeX source ↗</a><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/tree/main/notebooks">Notebooks ↗</a><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/tree/main/results">Data ↗</a></div>
+<details class="files"><summary>Download & source files</summary>
+<div class="sources">
+<a href="https://raw.githubusercontent.com/amirtheodile07/cosmological-field-dynamics/main/manuscript/cosmological_field_dynamics_manuscript.pdf">Download PDF</a>
+<a href="https://github.com/amirtheodile07/cosmological-field-dynamics/blob/main/manuscript/main.tex">main.tex</a><a href="https://github.com/amirtheodile07/cosmological-field-dynamics/blob/main/manuscript/references.bib">references.bib</a>
+<a href="https://github.com/amirtheodile07/cosmological-field-dynamics/tree/main/manuscript/sections">All sections</a>
+<a href="https://github.com/amirtheodile07/cosmological-field-dynamics/tree/main/figures">Figure archive</a>
+<a href="https://github.com/amirtheodile07/cosmological-field-dynamics/releases/tag/v0.1.0">Software release</a></div></details>
+</div>
+</section>
 <section id="projects" class="chapter">
-<small>Independent work</small><h2>Numerical <em>experiments</em></h2>
-<div class="work">
-<a href="https://github.com/amirtheodile07/cosmological-field-dynamics"><canvas id="kink" aria-hidden="true"></canvas><small>Cosmology</small><h3>Cosmological field dynamics</h3><p>Follow a scalar field through symmetry breaking and measure the domain walls left behind.</p><b>Code & manuscript ↗</b></a>
-<a href="lab/#spectrum"><canvas id="spectrum" aria-hidden="true"></canvas><small>Random matrix theory</small><h3>Signal in the spectrum</h3><p>Compare the eigenvalues of a sample covariance matrix with the Marchenko–Pastur noise band.</p><b>Change the shared factor →</b></a>
-<a href="lab/#topology"><canvas id="topology" aria-hidden="true"></canvas><small>Persistent homology</small><h3>The shape of a market</h3><p>Watch loops appear and close as seven stocks are connected by their return correlations.</p><b>Explore the filtration →</b></a>
-<a href="lab/#options"><canvas id="options" aria-hidden="true"></canvas><small>Derivatives</small><h3>A volatility smile</h3><p>Recover implied volatility from model prices and check a European call with Monte Carlo sampling.</p><b>Price a call →</b></a>
-<a href="lab/#validation"><canvas id="validation" aria-hidden="true"></canvas><small>Historical validation</small><h3>Covariance out of sample</h3><p>Does filtering small eigenvalues improve a five-year estimate of next year’s covariance?</p><b>Compare ten test years →</b></a>
-<a href="quant/"><canvas id="rolling" aria-hidden="true"></canvas><small>Stochastic processes</small><h3>When correlations jump</h3><p>Compare the speed and noise of five rolling estimators after a sudden change in correlation.</p><b>Replay the experiment →</b></a>
+<small>Interactive studies</small>
+<h2>Numerical <em>experiments</em></h2>
+<div class="index">
+<a href="#studio" data-show="fields"><span>Cosmology</span><h3>Scalar fields in four universes</h3><i>H = ȧ / a</i><b>↗</b></a>
+<a href="#studio" data-show="orbit"><span>General relativity</span><h3>Schwarzschild precession</h3><i>Δφ = Φ − 2π</i><b>↗</b></a>
+<a href="lab/#options"><span>Option pricing</span><h3>The volatility surface</h3><i>σ<sub>IV</sub>(K, T)</i><b>↗</b></a>
+<a href="quant/#terrain-view"><span>Stochastic processes</span><h3>When correlations jump</h3><i>ρ̂(t, w)</i><b>↗</b></a>
+<a href="lab/#spectrum"><span>Random matrices</span><h3>Signal in the spectrum</h3><i>λ± = (1 ± √q)²</i><b>↗</b></a>
+<a href="lab/#topology"><span>Persistent homology</span><h3>The shape of a market</h3><i>β₀(ε), β₁(ε)</i><b>↗</b></a>
+<a href="lab/#validation"><span>Historical data</span><h3>Covariance out of sample</h3><i>‖Σ̂ − Σ<sub>test</sub>‖<sub>F</sub></i><b>↗</b></a>
 </div>
 </section>
 <section id="research" class="chapter">
@@ -54,5 +79,5 @@
 </section>
 </main>
 <footer id="contact"><small>Contact</small><a href="mailto:amirisaactheodile@gmail.com">amirisaactheodile@gmail.com ↗</a><a href="https://www.linkedin.com/in/amirtheodile/">LinkedIn ↗</a><a href="https://github.com/amirtheodile07">GitHub ↗</a></footer>
-<script src="field.js"></script>
+<script src="camera.js"></script><script src="field.js"></script>
 </body></html>

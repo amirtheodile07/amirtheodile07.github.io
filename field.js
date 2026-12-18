@@ -1,6 +1,6 @@
 'use strict';
 // Illustrative 2D FLRW slice. Periodic five-point stencil and explicit midpoint.
-function evolve() {
+function evolve(model=1) {
   const N=72, dt=.025, dx=.32, frames=[];
   let state=89;
   const random=()=> (state=state*16807%2147483647)/2147483647-.5;
@@ -12,9 +12,10 @@ function evolve() {
   const mean=f.reduce((a,b)=>a+b)/f.length;
   f=f.map(x=>.65*(x-mean));
   function acceleration(a,b,t) {
-    const a2=1+.04*t;
+    const a2=[1,1+.04*t,(1+.03*t)**(4/3),Math.exp(.04*t)][model];
+    const H=[0,.02/(1+.04*t),.02/(1+.03*t),.02][model];
     for(let i=0;i<a.length;i++)
-      acc[i]=lap(a,i)/(dx*dx*a2)-.06/a2*b[i]+a[i]*(1-a[i]*a[i]);
+      acc[i]=lap(a,i)/(dx*dx*a2)-3*H*b[i]+a[i]*(1-a[i]*a[i]);
   }
   for(let n=0;n<=960;n++){
     if(n%4===0) frames.push(new Float32Array(f));
@@ -25,101 +26,122 @@ function evolve() {
   }
   return frames;
 }
-if(typeof module!=='undefined')module.exports=evolve;
+// Bound Schwarzschild geodesic parameterized by Darwin anomaly.
+// The orbit is integrated in the equatorial plane. Units G=c=M=1.
+function geodesic(p,e=.38) {
+  const steps=720, delta=2*Math.PI/steps;
+  const rel=[],kepler=[];
+  let phi=0,advance=0;
+  for(let i=0;i<=steps*5;i++){
+    const chi=i*delta, r=p/(1+e*Math.cos(chi));
+    if(i>0)phi+=delta*Math.sqrt(p/(p-6-2*e*Math.cos(chi-delta/2)));
+    if(i===steps)advance=phi-2*Math.PI;
+    rel.push([r*Math.cos(phi),r*Math.sin(phi)]);
+    if(i<=steps)kepler.push([r*Math.cos(chi),r*Math.sin(chi)]);
+  }
+  return {rel,kepler,advance,steps};
+}
+if(typeof module!=='undefined')module.exports={evolve,geodesic};
 if(typeof document!=='undefined'){
-const $=id=>document.getElementById(id),root=document.documentElement;
-const css=k=>getComputedStyle(root).getPropertyValue('--'+k).trim();
-try{root.classList.toggle('light',localStorage.theme==='light')}catch{}
-function setup(id){
-  const el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio);
-  if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){
-    el.width=Math.round(w*d);el.height=Math.round(h*d);
+  const $=id=>document.getElementById(id),root=document.documentElement;
+  try{root.classList.toggle('light',localStorage.theme==='light')}catch{}
+  let frames=evolve(),trajectory=geodesic(10);
+  let mode='fields',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phase={fields:78,orbit:225};
+  const view=new OrbitView($('field'),render,.43,.42);
+  function field(){
+    const position=phase.fields,lo=Math.floor(position),f=frames[lo],g=frames[Math.min(240,lo+1)];
+    const point=(i,j)=>{
+      const index=j*72+i;
+      return [(i-35.5)/35.5,(j-35.5)/35.5,.255*(f[index]+(g[index]-f[index])*(position-lo))];
+    };
+    view.mesh(72,72,point,z=>z<-.03?view.blue:z>.03?view.gold:view.fg);
+    $('clock').textContent='t = '+(position/10).toFixed(1);
   }
-  const c=el.getContext('2d');
-  c.setTransform(el.width/800,0,0,el.height/(id==='field'?510:348),0,0);
-  c.clearRect(0,0,800,520);
-  return c;
-}
-function stroke(c,points,color,width=1){
-  c.beginPath();for(let p of points)c.lineTo(...p);
-  c.strokeStyle=color;c.lineWidth=width;c.stroke();
-}
-const frames=evolve();
-let frame=78, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function render(){
-  const c=setup('field'), f=frames[frame],fg=css('fg'),bg=css('bg'),blue=css('blue'),gold=css('gold');
-  const pt=(i,j,z)=>[400+(i-35.5)*7.55-(j-35.5)*2.85,237+(i-35.5)*1.1+(j-35.5)*3.07-63*z];
-  const glow=c.createRadialGradient(400,250,10,400,250,339);
-  glow.addColorStop(0,blue+'1a');glow.addColorStop(1,blue+'00');c.fillStyle=glow;c.fillRect(0,0,800,510);
-  for(let i=0;i<=70;i+=7){
-    stroke(c,[pt(i,0,-1.58),pt(i,71,-1.58)],blue+'47',.8);
-    stroke(c,[pt(0,i,-1.58),pt(71,i,-1.58)],blue+'47',.8);
-  }
-  for(let j=0;j<72;j++){
-    const line=Array.from({length:72},(_,i)=>pt(i,j,f[j*72+i]));
-    const grad=c.createLinearGradient(line[0][0],0,line[71][0],0);
-    for(let i=0;i<72;i++){
-      const z=f[j*72+i];grad.addColorStop(i/71,z<-.12?blue:z>.12?gold:fg);
+  function orbit(){
+    const {rel,kepler,steps,advance}=trajectory;
+    const p=+$('size').value,unit=.81/p;
+    const project=([x,y])=>view.at(x*unit,y*unit);
+    const c=view.ctx;
+    const index=Math.floor(phase.orbit*steps/100);
+    for(let i=1;i<=5;i++){
+      const points=Array.from({length:181},(_,j)=>view.at(.25*i*Math.cos(j*Math.PI/90),.25*i*Math.sin(j*Math.PI/90)));
+      view.line(points,view.blue+'26');
     }
-    c.beginPath();for(const a of line)c.lineTo(...a);
-    c.lineTo(...pt(71,j,-1.58));c.lineTo(...pt(0,j,-1.58));c.closePath();
-    c.fillStyle=bg+'e0';c.fill();
-    stroke(c,line,grad,1.52);
-    if(j)for(let i=0;i<72;i+=3){
-      stroke(c,[pt(i,j-1,f[(j-1)*72+i]),line[i]],blue+'5a',.7);
+    c.setLineDash([4,6]);view.line(kepler.map(project),view.blue,1.4);c.setLineDash([]);
+    const [x,y]=view.at(0,0),radius=2*unit*view.scale;
+    const glow=c.createRadialGradient(x,y,radius,x,y,radius*2.2);
+    glow.addColorStop(0,view.gold+'8c');glow.addColorStop(.23,view.gold+'24');glow.addColorStop(1,view.gold+'00');
+    view.dot([x,y],radius*2.2,glow);
+    view.dot([x,y],radius+1,view.gold);view.dot([x,y],radius,'#040609');
+    // Paint approaching and receding segments separately for correct central occlusion.
+    const front=([a,b])=>a*view.si+b*view.co>0;
+    for(let i=0;i<index;i+=8){
+      const j=Math.min(i+8,index);
+      c.globalAlpha=.21+.79*Math.exp((j-index)/795);
+      const section=rel.slice(i,j+1).map(project);
+      if(!front(rel[i])&&section.some(([a,b])=>Math.hypot(a-x,b-y)<radius))continue;
+      view.line(section,view.gold,1.65);
     }
-  }
-  $('clock').textContent='t = '+(frame/10).toFixed(1);
-  $('time').value=frame;
-}
-function sync(){
-  $('toggle').textContent=playing?'Ⅱ':'▶';
-  $('toggle').setAttribute('aria-label',playing?'Pause field evolution':'Play field evolution');
-}
-$('toggle').onclick=()=>{playing=!playing;sync()};
-$('restart').onclick=()=>{frame=0;render()};
-$('time').oninput=e=>{playing=false;frame=+e.target.value;sync();render()};
-const range=n=>Array.from({length:n},(_,i)=>i);
-function previews(){
-  // Small schematic illustrations. Quantitative plots live in the experiments.
-  const g=css('gold'),b=css('blue');
-  for(const id of ['kink','spectrum','topology','options','validation','rolling']){
-    const c=setup(id);
-    for(let i=0;i<9;i++)stroke(c,[[70+82*i,54],[70+82*i,294]],b+'22');
-    if(id==='topology'){
-      const dots=range(9).map(i=>[400+228*Math.cos(i*.698),174+128*Math.sin(i*.698)]);
-      dots.forEach((p,i)=>{for(let j of [1,2,4])stroke(c,[p,dots[(i+j)%9]],j===1?g:b+'80',2)});
-      for(let p of dots){c.beginPath();c.arc(...p,7,0,7);c.fillStyle=b;c.fill()}
-    }else if(id==='spectrum'){
-      const y=x=>x>.25&&x<2.25?Math.sqrt((2.25-x)*(x-.25))/x:0;
-      for(let i=0;i<34;i++){c.fillStyle=b+'a0';let v=y(i/14)*141*(1+.14*Math.sin(i*31.8));c.fillRect(80+i*19,284-v,14,v)}
-      stroke(c,range(300).map(i=>[85+i*2.2,284-151*y(i*2.2/266)]),g,4);
-    }else if(id==='validation'){
-      for(let [i,row] of [[0,[1.75,3.2,1.48,.565,.61,.86,.72,.59,.66,.92]],[1,[1.14,2.17,1.18,.62,.72,.75,.78,.67,.75,.71]]]){
-        c.fillStyle=i?g:b;row.forEach((v,j)=>c.fillRect(73+j*67+i*24,290-72*v,20,72*v))
-      }
-    }else for(let j=0;j<18;j++){
-      const pts=range(241).map(i=>{
-        const x=(i-120)/120;
-        const y=id==='kink'?172-91*Math.tanh(4*x+(j-9)*.15)+j*1.8:
-        id==='options'?254-125*x*x-j*6+2*x*j:
-        225-137/(1+Math.exp(-11*(x-.025*j)))+Math.cos(i*.8+j)*7+13*Math.sin(.16*i+j/4)+j*2;
-        return [83+i*2.56+(j-9)*3,y];
-      });
-      stroke(c,pts,j<9?b:g,1.9);
+    c.globalAlpha=1;
+    const marker=project(rel[index]);
+    if(front(rel[index])||Math.hypot(marker[0]-x,marker[1]-y)>radius){
+      view.dot(marker,12,view.gold+'33');view.dot(marker,5,view.gold);
     }
+    $('clock').textContent=(phase.orbit/100).toFixed(2)+' cycles';
+    $('pValue').textContent='p = '+p.toFixed(2)+' · Δφ = '+(advance*180/Math.PI).toFixed(1)+'°';
   }
-}
-document.querySelector('.theme').onclick=()=>{
-  root.classList.toggle('light');
-  try{localStorage.theme=root.classList.contains('light')?'light':'dark'}catch{}
-  render();previews();
-};
-window.addEventListener('resize',()=>{render();previews()});
-sync();render();previews();
-setInterval(()=>{
-  if(playing&&!document.hidden&&$('field').getBoundingClientRect().bottom>0){
-    frame=(frame+1)%frames.length;render();
+  function render(){
+    if(!view.begin())return;
+    if(mode==='orbit')orbit();else field();
+    $('time').value=phase[mode];
   }
-},80);
+  function sync(){
+    $('toggle').textContent=playing?'Ⅱ':'▶';
+    $('toggle').setAttribute('aria-label',playing?'Pause simulation':'Play simulation');
+  }
+  function select(name){
+    mode=name;
+    const orbiting=name==='orbit';
+    $('fieldSettings').hidden=orbiting;$('orbitSettings').hidden=!orbiting;
+    $('time').max=orbiting?500:240;
+    $('time').setAttribute('aria-label',orbiting?'Radial phase':'Simulation time');
+    $('field').setAttribute('aria-label',(orbiting?'Precessing Schwarzschild orbit':'Scalar field surface')+'. Arrow keys rotate, plus and minus zoom, Home resets.');
+    for(const id of ['fields','orbit'])$(id).setAttribute('aria-pressed',id===name);
+    view.home=orbiting?[.48,.77]:[.43,.42];view.reset(false);render();
+  }
+  $('fields').onclick=()=>select('fields');
+  $('orbit').onclick=()=>select('orbit');
+  for(const link of document.querySelectorAll('[data-show]'))link.onclick=()=>select(link.dataset.show);
+  $('background').onchange=e=>{frames=evolve(+e.target.value);render()};
+  $('size').oninput=e=>{trajectory=geodesic(+e.target.value);render()};
+  $('toggle').onclick=()=>{playing=!playing;sync()};
+  $('restart').onclick=()=>{phase[mode]=0;render()};
+  $('time').oninput=e=>{playing=false;phase[mode]=+e.target.value;sync();render()};
+  function expand(){
+    const open=$('studio').classList.toggle('wide');
+    root.classList.toggle('locked',open);
+    $('expand').textContent=open?'Close ×':'Expand ⤢';
+    $('expand').setAttribute('aria-label',open?'Close expanded view':'Expand simulation');
+    for(const el of document.querySelectorAll('header,footer,.intro,.chapter'))el.inert=open;
+    $('expand').focus({preventScroll:true});view.redraw();
+  }
+  $('expand').onclick=expand;
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('studio').classList.contains('wide'))expand()});
+  document.querySelector('.theme').onclick=()=>{
+    root.classList.toggle('light');
+    try{localStorage.theme=root.classList.contains('light')?'light':'dark'}catch{}
+    render();
+  };
+  sync();render();
+  let last=0,seen=true;
+  new IntersectionObserver(([entry])=>{seen=entry.isIntersecting}).observe($('field'));
+  function animate(now){
+    if(playing&&seen&&now-last>=32){
+      phase[mode]=(phase[mode]+Math.min(80,now-last)*(mode==='orbit'?.026:.011))%(+$('time').max);
+      last=now;render();
+    }else if(!playing||!seen)last=now;
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
 }

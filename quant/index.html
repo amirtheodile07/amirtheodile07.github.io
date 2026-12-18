@@ -14,9 +14,9 @@ p{max-width:770px;color:#43504a}button,select{font:inherit;color:inherit;border:
 button[aria-pressed=true],#play{background:#133d37;color:white;border-color:#133d37}
 nav{margin:25px 0 14px;flex-wrap:wrap}nav div{display:flex;gap:5px}
 small,.mono,output,td{font:13px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums}
-small{color:#51625a}.panel{border:1px solid var(--line);background:#fffefa;border-radius:12px;min-width:0;padding:18px}
+small{color:#51625a}.panel{border-top:1px solid var(--line);min-width:0;padding:18px 0}
 .charts{display:grid;gap:14px;grid-template-columns:1.65fr 1fr;margin-bottom:14px}
-canvas{width:100%;display:block;height:280px;margin-top:10px}#trend{height:185px}#surface{height:390px;cursor:grab;touch-action:pan-y}
+canvas{width:100%;display:block;height:280px;margin-top:10px}#trend{height:185px}#surface{height:390px;cursor:grab;touch-action:none}
 .controls{padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}input{accent-color:var(--teal);flex:1;min-width:85px;cursor:pointer}
 #play{width:85px}nav,label,.row,.controls{font-size:14px}strong{font-size:16px;font-weight:600}
 .red{color:var(--red)}.green{color:var(--teal)}[hidden]{display:none!important}
@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;text-align:right;margin:16px 0}td,th{p
 details{margin:24px 0}summary{cursor:pointer;font-weight:bold}details p{margin:12px 0}footer{border-top:1px solid var(--line);padding-top:20px}
 @media(max-width:750px){.charts{grid-template-columns:1fr}nav{gap:10px}.panel{padding:12px}#paths{height:220px}#surface{height:290px}.row{flex-wrap:wrap;gap:4px}small,.mono,output,td{font-size:12px}th{font-size:12px}nav button,select,.controls button{padding:7px 9px}#play{width:68px}.controls{gap:9px}header{font-size:14px}strong{font-size:15px}}
 </style>
-</head>
+<link rel="stylesheet" href="../camera.css"></head>
 <body><main>
 <header><a href="https://amirtheodile07.github.io/">← Amir Theodile</a><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/tree/main/quant">Source code ↗</a></header>
 <h1>When correlations jump</h1>
@@ -38,7 +38,8 @@ details{margin:24px 0}summary{cursor:pointer;font-weight:bold}details p{margin:1
 <section class="panel"><div class="row"><strong>Simulated prices</strong><small>Day 0 = 100</small></div><canvas id="paths" aria-label="Eight geometric Brownian motion price paths"></canvas></section>
 <section class="panel"><div class="row"><strong>Return correlations</strong><small id="range"></small></div><canvas id="matrix" aria-label="Rolling Pearson correlations among assets A to H"></canvas></section>
 </div>
-<section hidden id="surfaceBox" class="panel" style="margin-bottom:14px"><div class="row"><strong>Mean correlation by day and window</strong><small>Drag to tilt · orange = selected window</small></div><canvas id="surface" aria-label="Correlation surface for trailing windows of 10 through 90 days"></canvas></section>
+<section hidden id="surfaceBox" class="panel" style="margin-bottom:14px"><div class="row"><strong>Mean correlation by day and window</strong><small>Orange = selected window</small></div><div class="viewport"><canvas id="surface" tabindex="0" aria-label="Correlation against day and window length. Drag or use the arrow keys to rotate. Plus and minus zoom. Home resets."></canvas>
+<div class="optics"><span>Drag to rotate · pinch to zoom</span><div data-camera></div></div></div></section>
 <section class="panel">
 <div class="row"><strong>Mean pairwise correlation</strong><div class="mono"><span class="red" id="trueValue"></span> &nbsp; <span class="green" id="estimate"></span></div></div>
 <canvas id="trend" aria-label="Estimated correlation compared with the known step change"></canvas>
@@ -59,5 +60,5 @@ details{margin:24px 0}summary{cursor:pointer;font-weight:bold}details p{margin:1
 </details>
 <footer><a href="https://github.com/amirtheodile07/amirtheodile07.github.io/blob/main/quant/README.md">Reproduce the experiment ↗</a></footer>
 </main>
-<script src="model.js"></script><script src="charts.js"></script>
+<script src="../camera.js"></script><script src="model.js"></script><script src="charts.js"></script>
 </body></html>
